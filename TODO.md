@@ -3,7 +3,7 @@
 Urutan task bertahap untuk menyelesaikan MVP sesuai `SPEC.md` dan `RULES.md`.
 Kerjakan **1 task per sesi**, sebutkan file yang akan disentuh sebelum eksekusi, dan verifikasi dengan `npx tsc --noEmit` atau `npm run build` setelah selesai.
 
-- [ ] **Task 1: Setup proyek Next.js (App Router, TypeScript strict, Tailwind CSS)**
+- [x] **Task 1: Setup proyek Next.js (App Router, TypeScript strict, Tailwind CSS)**
   - Inisialisasi proyek Next.js di root workspace menggunakan struktur `src/app/` dan `npm`.
   - Pastikan `tsconfig.json` mengaktifkan `strict: true`.
   - Rapikan `src/app/layout.tsx`, `src/app/globals.css`, dan placeholder minimal `src/app/page.tsx`.
