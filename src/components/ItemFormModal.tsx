@@ -196,7 +196,7 @@ export function ItemFormModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/25 p-4 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       aria-labelledby="item-form-modal-title"
@@ -206,17 +206,17 @@ export function ItemFormModal({
         }
       }}
     >
-      <div className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
+      <div className="liquid-glass-strong flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-3xl">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+        <div className="flex items-center justify-between border-b border-white/70 bg-white/35 px-6 py-4">
           <div>
             <h2
               id="item-form-modal-title"
-              className="text-lg font-semibold text-slate-900"
+              className="text-lg font-bold tracking-tight text-slate-900"
             >
               {isEditMode ? "Edit Barang" : "Tambah Barang Baru"}
             </h2>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-slate-600">
               {isEditMode
                 ? "Perbarui detail modal, status, atau harga jual barang."
                 : "Catat modal pembelian dan detail stok barang dagangan."}
@@ -226,9 +226,9 @@ export function ItemFormModal({
             type="button"
             onClick={onClose}
             aria-label="Tutup modal"
-            className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+            className="liquid-pill flex h-9 w-9 items-center justify-center rounded-full text-slate-600 transition-all duration-200 hover:bg-white/90 hover:text-slate-900 active:scale-[0.98]"
           >
-            <X className="h-5 w-5" aria-hidden="true" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
@@ -258,11 +258,13 @@ export function ItemFormModal({
                   }
                 }}
                 placeholder="Contoh: iPhone 13 128GB Midnight"
-                className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0b2275] focus:ring-2 focus:ring-[#0b2275]/20 focus:outline-none"
+                className="liquid-input mt-1.5 w-full rounded-2xl px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0b2275]/60 focus:ring-2 focus:ring-[#0b2275]/20 focus:outline-none"
                 autoFocus
               />
               {errors.name ? (
-                <p className="mt-1 text-xs text-rose-600">{errors.name}</p>
+                <p className="mt-1 text-xs font-medium text-rose-600">
+                  {errors.name}
+                </p>
               ) : null}
             </div>
 
@@ -273,7 +275,7 @@ export function ItemFormModal({
                 className="block text-sm font-medium text-slate-700"
               >
                 Kondisi / Catatan{" "}
-                <span className="font-normal text-slate-400">(opsional)</span>
+                <span className="font-normal text-slate-500">(opsional)</span>
               </label>
               <textarea
                 id="item-notes"
@@ -281,7 +283,7 @@ export function ItemFormModal({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Contoh: Mulus 95%, BH 89%, kelengkapan unit + box"
-                className="mt-1.5 w-full resize-none rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0b2275] focus:ring-2 focus:ring-[#0b2275]/20 focus:outline-none"
+                className="liquid-input mt-1.5 w-full resize-none rounded-2xl px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0b2275]/60 focus:ring-2 focus:ring-[#0b2275]/20 focus:outline-none"
               />
             </div>
 
@@ -308,10 +310,10 @@ export function ItemFormModal({
                     }
                   }}
                   placeholder="0"
-                  className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 tabular-nums placeholder:text-slate-400 focus:border-[#0b2275] focus:ring-2 focus:ring-[#0b2275]/20 focus:outline-none"
+                  className="liquid-input mt-1.5 w-full rounded-2xl px-3.5 py-2.5 text-sm text-slate-900 tabular-nums placeholder:text-slate-400 focus:border-[#0b2275]/60 focus:ring-2 focus:ring-[#0b2275]/20 focus:outline-none"
                 />
                 {errors.buyPrice ? (
-                  <p className="mt-1 text-xs text-rose-600">
+                  <p className="mt-1 text-xs font-medium text-rose-600">
                     {errors.buyPrice}
                   </p>
                 ) : null}
@@ -338,10 +340,10 @@ export function ItemFormModal({
                     }
                   }}
                   placeholder="0"
-                  className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 tabular-nums placeholder:text-slate-400 focus:border-[#0b2275] focus:ring-2 focus:ring-[#0b2275]/20 focus:outline-none"
+                  className="liquid-input mt-1.5 w-full rounded-2xl px-3.5 py-2.5 text-sm text-slate-900 tabular-nums placeholder:text-slate-400 focus:border-[#0b2275]/60 focus:ring-2 focus:ring-[#0b2275]/20 focus:outline-none"
                 />
                 {errors.extraCost ? (
-                  <p className="mt-1 text-xs text-rose-600">
+                  <p className="mt-1 text-xs font-medium text-rose-600">
                     {errors.extraCost}
                   </p>
                 ) : null}
@@ -354,15 +356,15 @@ export function ItemFormModal({
                 <span className="block text-sm font-medium text-slate-700">
                   Status
                 </span>
-                <div className="mt-1.5 grid grid-cols-2 gap-2">
+                <div className="mt-1.5 grid grid-cols-2 gap-1 rounded-full border border-white/75 bg-slate-900/[0.05] p-1">
                   <button
                     type="button"
                     onClick={() => handleStatusChange("available")}
                     aria-pressed={!isSold}
-                    className={`rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
+                    className={`rounded-full px-3 py-2 text-xs font-semibold transition-all duration-200 active:scale-[0.98] ${
                       !isSold
-                        ? "border-[#0b2275] bg-[#0b2275]/10 text-[#0b2275]"
-                        : "border-slate-300 bg-white text-slate-600 hover:bg-slate-50"
+                        ? "border border-[#0b2275]/25 bg-[#0b2275]/15 text-[#0b2275] shadow-[inset_0_1px_1px_rgba(255,255,255,0.8)]"
+                        : "text-slate-600 hover:text-slate-900"
                     }`}
                   >
                     Tersedia
@@ -371,10 +373,10 @@ export function ItemFormModal({
                     type="button"
                     onClick={() => handleStatusChange("sold")}
                     aria-pressed={isSold}
-                    className={`rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
+                    className={`rounded-full px-3 py-2 text-xs font-semibold transition-all duration-200 active:scale-[0.98] ${
                       isSold
-                        ? "border-emerald-600 bg-emerald-50 text-emerald-700"
-                        : "border-slate-300 bg-white text-slate-600 hover:bg-slate-50"
+                        ? "border border-emerald-500/30 bg-emerald-500/15 text-emerald-700 shadow-[inset_0_1px_1px_rgba(255,255,255,0.8)]"
+                        : "text-slate-600 hover:text-slate-900"
                     }`}
                   >
                     Terjual
@@ -399,17 +401,19 @@ export function ItemFormModal({
                       setErrors((prev) => ({ ...prev, buyDate: undefined }));
                     }
                   }}
-                  className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0b2275] focus:ring-2 focus:ring-[#0b2275]/20 focus:outline-none"
+                  className="liquid-input mt-1.5 w-full rounded-2xl px-3.5 py-2.5 text-sm text-slate-900 tabular-nums focus:border-[#0b2275]/60 focus:ring-2 focus:ring-[#0b2275]/20 focus:outline-none"
                 />
                 {errors.buyDate ? (
-                  <p className="mt-1 text-xs text-rose-600">{errors.buyDate}</p>
+                  <p className="mt-1 text-xs font-medium text-rose-600">
+                    {errors.buyDate}
+                  </p>
                 ) : null}
               </div>
             </div>
 
             {/* Conditional: Harga Jual & Tanggal Terjual */}
             {isSold ? (
-              <div className="grid grid-cols-1 gap-4 rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.08] p-4 sm:grid-cols-2">
                 <div>
                   <label
                     htmlFor="item-sell-price"
@@ -434,10 +438,10 @@ export function ItemFormModal({
                       }
                     }}
                     placeholder="0"
-                    className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 tabular-nums placeholder:text-slate-400 focus:border-[#0b2275] focus:ring-2 focus:ring-[#0b2275]/20 focus:outline-none"
+                    className="liquid-input mt-1.5 w-full rounded-2xl px-3.5 py-2.5 text-sm text-slate-900 tabular-nums placeholder:text-slate-400 focus:border-[#0b2275]/60 focus:ring-2 focus:ring-[#0b2275]/20 focus:outline-none"
                   />
                   {errors.sellPrice ? (
-                    <p className="mt-1 text-xs text-rose-600">
+                    <p className="mt-1 text-xs font-medium text-rose-600">
                       {errors.sellPrice}
                     </p>
                   ) : null}
@@ -460,10 +464,10 @@ export function ItemFormModal({
                         setErrors((prev) => ({ ...prev, sellDate: undefined }));
                       }
                     }}
-                    className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0b2275] focus:ring-2 focus:ring-[#0b2275]/20 focus:outline-none"
+                    className="liquid-input mt-1.5 w-full rounded-2xl px-3.5 py-2.5 text-sm text-slate-900 tabular-nums focus:border-[#0b2275]/60 focus:ring-2 focus:ring-[#0b2275]/20 focus:outline-none"
                   />
                   {errors.sellDate ? (
-                    <p className="mt-1 text-xs text-rose-600">
+                    <p className="mt-1 text-xs font-medium text-rose-600">
                       {errors.sellDate}
                     </p>
                   ) : null}
@@ -472,10 +476,10 @@ export function ItemFormModal({
             ) : null}
 
             {/* Ringkasan Kalkulasi Cepat */}
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3.5 py-2.5 text-xs tabular-nums">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/75 bg-white/55 px-4 py-3 text-xs tabular-nums shadow-[inset_0_1px_1px_rgba(255,255,255,0.85)]">
               <span className="text-slate-600">
                 Total Modal:{" "}
-                <strong className="font-semibold text-slate-900">
+                <strong className="font-bold text-slate-900">
                   {formatRupiah(totalCostPreview)}
                 </strong>
               </span>
@@ -483,7 +487,7 @@ export function ItemFormModal({
                 <span className="text-slate-600">
                   Estimasi Profit:{" "}
                   <strong
-                    className={`font-semibold ${
+                    className={`font-bold ${
                       profitPreview > 0
                         ? "text-emerald-700"
                         : profitPreview < 0
@@ -500,17 +504,17 @@ export function ItemFormModal({
           </div>
 
           {/* Footer Actions */}
-          <div className="flex items-center justify-end gap-2.5 border-t border-slate-200 bg-slate-50/70 px-6 py-4">
+          <div className="flex items-center justify-end gap-2.5 border-t border-white/70 bg-white/35 px-6 py-4">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100"
+              className="liquid-pill rounded-full px-5 py-2.5 text-sm font-semibold text-slate-700 transition-all duration-200 hover:bg-white/90 hover:text-slate-900 active:scale-[0.98]"
             >
               Batal
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-[#0b2275] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#091b5e] focus:ring-2 focus:ring-[#0b2275]/40 focus:ring-offset-1 focus:outline-none"
+              className="liquid-btn-primary rounded-full px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 focus:ring-2 focus:ring-[#0b2275]/40 focus:ring-offset-1 focus:outline-none active:scale-[0.98]"
             >
               {isEditMode ? "Simpan Perubahan" : "Simpan Barang"}
             </button>

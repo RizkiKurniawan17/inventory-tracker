@@ -1,6 +1,91 @@
 @import "tailwindcss";
 
-body {
-  background-color: #f8fafc;
-  color: #0f172a;
+@layer base {
+  body {
+    background-color: #eef4ff;
+    background-image:
+      radial-gradient(
+        circle at 12% 10%,
+        rgba(186, 224, 255, 0.72) 0%,
+        transparent 46%
+      ),
+      radial-gradient(
+        circle at 88% 12%,
+        rgba(218, 206, 255, 0.68) 0%,
+        transparent 44%
+      ),
+      radial-gradient(
+        circle at 76% 86%,
+        rgba(11, 34, 117, 0.1) 0%,
+        transparent 46%
+      ),
+      linear-gradient(155deg, #f5f9ff 0%, #edf2ff 50%, #f3f0ff 100%);
+    background-attachment: fixed;
+    color: #0f172a;
+  }
+}
+
+.liquid-glass {
+  background-color: rgba(255, 255, 255, 0.58);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.9),
+    0 10px 30px rgba(11, 34, 117, 0.08);
+}
+
+.liquid-glass-strong {
+  background-color: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.95),
+    0 20px 48px rgba(11, 34, 117, 0.14);
+}
+
+.liquid-pill {
+  background-color: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.92),
+    0 4px 14px rgba(11, 34, 117, 0.06);
+}
+
+.liquid-btn-primary {
+  background: linear-gradient(
+    135deg,
+    rgba(24, 62, 180, 0.94) 0%,
+    rgba(11, 34, 117, 0.97) 58%,
+    rgba(8, 24, 88, 0.99) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.42),
+    0 8px 22px rgba(11, 34, 117, 0.28);
+}
+
+.liquid-btn-primary:hover {
+  background: linear-gradient(
+    135deg,
+    rgba(30, 72, 198, 0.96) 0%,
+    rgba(14, 42, 140, 0.98) 58%,
+    rgba(11, 34, 117, 1) 100%
+  );
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.5),
+    0 10px 26px rgba(11, 34, 117, 0.34);
+}
+
+.liquid-input {
+  background-color: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow:
+    inset 0 1px 2px rgba(11, 34, 117, 0.05),
+    0 2px 8px rgba(11, 34, 117, 0.04);
 }
