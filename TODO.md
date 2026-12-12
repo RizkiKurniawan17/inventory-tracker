@@ -9,7 +9,7 @@ Kerjakan **1 task per sesi**, sebutkan file yang akan disentuh sebelum eksekusi,
   - Rapikan `src/app/layout.tsx`, `src/app/globals.css`, dan placeholder minimal `src/app/page.tsx`.
   - Catatan: konfirmasi apakah akan menggunakan `lucide-react` untuk ikon sebelum instalasi.
 
-- [ ] **Task 2: Tipe data & utilitas kalkulasi (`src/types/inventory.ts`, `src/lib/utils.ts`)**
+- [x] **Task 2: Tipe data & utilitas kalkulasi (`src/types/inventory.ts`, `src/lib/utils.ts`)**
   - Definisikan `ItemStatus` dan `InventoryItem` sesuai `SPEC.md`.
   - Buat fungsi murni: `getTotalCost`, `getProfit`, `getMarginPercent`, `getDashboardSummary`, dan `formatRupiah`.
   - Buat helper export data ke format JSON dan CSV (`exportToJson` / `exportToCsv`).
