@@ -19,7 +19,7 @@ Kerjakan **1 task per sesi**, sebutkan file yang akan disentuh sebelum eksekusi,
   - Sediakan fungsi CRUD: `addItem`, `updateItem`, dan `deleteItem`.
   - Gunakan state `isMounted` agar aman dari hydration mismatch Next.js.
 
-- [ ] **Task 4: Komponen Summary Cards (`src/components/SummaryCards.tsx`)**
+- [x] **Task 4: Komponen Summary Cards (`src/components/SummaryCards.tsx`)**
   - Tampilkan 4 metrik utama: Total Modal Tertahan (stok `Tersedia`), Total Omzet (`Terjual`), Total Profit Bersih (`Terjual`), dan Jumlah Unit `Tersedia` vs `Terjual`.
   - Gunakan Tailwind CSS responsif untuk desktop dan mobile.
 
