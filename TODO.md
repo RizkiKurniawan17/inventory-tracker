@@ -23,11 +23,11 @@ Kerjakan **1 task per sesi**, sebutkan file yang akan disentuh sebelum eksekusi,
   - Tampilkan 4 metrik utama: Total Modal Tertahan (stok `Tersedia`), Total Omzet (`Terjual`), Total Profit Bersih (`Terjual`), dan Jumlah Unit `Tersedia` vs `Terjual`.
   - Gunakan Tailwind CSS responsif untuk desktop dan mobile.
 
-- [ ] **Task 5: Komponen Tabel Inventaris & Modal Form (`src/components/InventoryTable.tsx`, `src/components/ItemFormModal.tsx`)**
+- [x] **Task 5: Komponen Tabel Inventaris & Modal Form (`src/components/InventoryTable.tsx`, `src/components/ItemFormModal.tsx`)**
   - `InventoryTable.tsx`: tampilan tabel di desktop dan responsif di mobile (scroll horizontal atau card list), menampilkan modal total, profit, margin, status, serta aksi Edit & Hapus (dengan konfirmasi sederhana).
   - `ItemFormModal.tsx`: form tambah/edit barang (Nama/Model, Kondisi/Catatan, Harga Beli, Biaya Tambahan, Harga Jual opsional, Status `Tersedia`/`Terjual`, Tanggal Beli, Tanggal Terjual).
 
-- [ ] **Task 6: Integrasi halaman utama & finalisasi (`src/app/page.tsx`)**
+- [x] **Task 6: Integrasi halaman utama & finalisasi (`src/app/page.tsx`)**
   - Hubungkan `useInventory`, `SummaryCards`, toolbar (Search nama barang, Filter status `Semua`/`Tersedia`/`Terjual`, tombol Tambah, tombol Export JSON/CSV), `InventoryTable`, dan `ItemFormModal`.
   - Tangani state belum mounted (loading ringan) dan empty state yang rapi.
   - Verifikasi akhir dengan `npx tsc --noEmit` dan `npm run build`.
