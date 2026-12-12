@@ -14,7 +14,7 @@ Kerjakan **1 task per sesi**, sebutkan file yang akan disentuh sebelum eksekusi,
   - Buat fungsi murni: `getTotalCost`, `getProfit`, `getMarginPercent`, `getDashboardSummary`, dan `formatRupiah`.
   - Buat helper export data ke format JSON dan CSV (`exportToJson` / `exportToCsv`).
 
-- [ ] **Task 3: Custom hook `useInventory` (`src/hooks/useInventory.ts`)**
+- [x] **Task 3: Custom hook `useInventory` (`src/hooks/useInventory.ts`)**
   - Kelola state daftar barang yang tersimpan di `localStorage`.
   - Sediakan fungsi CRUD: `addItem`, `updateItem`, dan `deleteItem`.
   - Gunakan state `isMounted` agar aman dari hydration mismatch Next.js.
