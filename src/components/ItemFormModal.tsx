@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import type { InventoryItemInput } from "@/hooks/useInventory";
 import {
@@ -28,6 +28,10 @@ interface FormErrors {
   sellDate?: string;
 }
 
+const DIALOG_LIGHT_DISMISS_ATTR: Record<string, string> = {
+  closedby: "any",
+};
+
 function getTodayDateString(): string {
   const now = new Date();
   const year = now.getFullYear();
@@ -53,6 +57,14 @@ export function ItemFormModal({
   onClose,
   onSubmit,
 }: ItemFormModalProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const nameInputRef = useRef<HTMLInputElement>(null);
+  const buyPriceInputRef = useRef<HTMLInputElement>(null);
+  const extraCostInputRef = useRef<HTMLInputElement>(null);
+  const buyDateInputRef = useRef<HTMLInputElement>(null);
+  const sellPriceInputRef = useRef<HTMLInputElement>(null);
+  const sellDateInputRef = useRef<HTMLInputElement>(null);
+
   const [name, setName] = useState("");
   const [notes, setNotes] = useState("");
   const [buyPrice, setBuyPrice] = useState("");
@@ -64,53 +76,89 @@ export function ItemFormModal({
   const [errors, setErrors] = useState<FormErrors>({});
 
   useEffect(() => {
-    if (!isOpen) {
+    const dialog = dialogRef.current;
+    if (!dialog) {
       return;
     }
 
-    const today = getTodayDateString();
-    if (editingItem) {
-      setName(editingItem.name);
-      setNotes(editingItem.notes ?? "");
-      setBuyPrice(String(editingItem.buyPrice));
-      setExtraCost(String(editingItem.extraCost));
-      setStatus(editingItem.status);
-      setBuyDate(editingItem.buyDate);
-      setSellPrice(
-        editingItem.sellPrice !== undefined ? String(editingItem.sellPrice) : ""
-      );
-      setSellDate(editingItem.sellDate ?? today);
-    } else {
-      setName("");
-      setNotes("");
-      setBuyPrice("");
-      setExtraCost("0");
-      setStatus("available");
-      setBuyDate(today);
-      setSellPrice("");
-      setSellDate(today);
+    if (isOpen) {
+      const today = getTodayDateString();
+      if (editingItem) {
+        setName(editingItem.name);
+        setNotes(editingItem.notes ?? "");
+        setBuyPrice(String(editingItem.buyPrice));
+        setExtraCost(String(editingItem.extraCost));
+        setStatus(editingItem.status);
+        setBuyDate(editingItem.buyDate);
+        setSellPrice(
+          editingItem.sellPrice !== undefined
+            ? String(editingItem.sellPrice)
+            : ""
+        );
+        setSellDate(editingItem.sellDate ?? today);
+      } else {
+        setName("");
+        setNotes("");
+        setBuyPrice("");
+        setExtraCost("0");
+        setStatus("available");
+        setBuyDate(today);
+        setSellPrice("");
+        setSellDate(today);
+      }
+      setErrors({});
+
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+      nameInputRef.current?.focus();
+    } else if (dialog.open) {
+      dialog.close();
     }
-    setErrors({});
   }, [isOpen, editingItem]);
 
+  // Fallback light-dismiss untuk browser yang belum mendukung <dialog closedby="any"> (mis. Safari)
   useEffect(() => {
-    if (!isOpen) {
+    const dialog = dialogRef.current;
+    if (!dialog || typeof HTMLDialogElement === "undefined") {
       return;
     }
 
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onClose();
-      }
+    if ("closedBy" in HTMLDialogElement.prototype) {
+      return;
+    }
+
+    const isOutside = (event: PointerEvent): boolean => {
+      const rect = dialog.getBoundingClientRect();
+      return (
+        event.clientX < rect.left ||
+        event.clientX > rect.right ||
+        event.clientY < rect.top ||
+        event.clientY > rect.bottom
+      );
     };
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose]);
+    let pressedOutside = false;
 
-  if (!isOpen) {
-    return null;
-  }
+    const handlePointerDown = (event: PointerEvent) => {
+      pressedOutside = isOutside(event);
+    };
+
+    const handlePointerUp = (event: PointerEvent) => {
+      if (pressedOutside && isOutside(event) && dialog.open) {
+        dialog.close();
+      }
+      pressedOutside = false;
+    };
+
+    dialog.addEventListener("pointerdown", handlePointerDown);
+    dialog.addEventListener("pointerup", handlePointerUp);
+
+    return () => {
+      dialog.removeEventListener("pointerdown", handlePointerDown);
+      dialog.removeEventListener("pointerup", handlePointerUp);
+    };
+  }, []);
 
   const isEditMode = editingItem !== null;
   const isSold = status === "sold";
@@ -134,6 +182,15 @@ export function ItemFormModal({
       sellPrice: undefined,
       sellDate: undefined,
     }));
+  };
+
+  const handleDialogClose = () => {
+    if (dialogRef.current) {
+      dialogRef.current.returnValue = "";
+    }
+    if (isOpen) {
+      onClose();
+    }
   };
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -189,6 +246,20 @@ export function ItemFormModal({
 
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
+
+      if (nextErrors.name) {
+        nameInputRef.current?.focus();
+      } else if (nextErrors.buyPrice) {
+        buyPriceInputRef.current?.focus();
+      } else if (nextErrors.extraCost) {
+        extraCostInputRef.current?.focus();
+      } else if (nextErrors.buyDate) {
+        buyDateInputRef.current?.focus();
+      } else if (nextErrors.sellPrice) {
+        sellPriceInputRef.current?.focus();
+      } else if (nextErrors.sellDate) {
+        sellDateInputRef.current?.focus();
+      }
       return;
     }
 
@@ -207,18 +278,14 @@ export function ItemFormModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/25 p-4 backdrop-blur-md"
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      ref={dialogRef}
+      {...DIALOG_LIGHT_DISMISS_ATTR}
       aria-labelledby="item-form-modal-title"
-      onClick={(event) => {
-        if (event.target === event.currentTarget) {
-          onClose();
-        }
-      }}
+      onClose={handleDialogClose}
+      className="liquid-dialog"
     >
-      <div className="liquid-glass-strong flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-3xl">
+      <div className="liquid-glass-strong flex max-h-[90vh] w-full flex-col overflow-hidden rounded-3xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-white/70 bg-white/35 px-6 py-4">
           <div>
@@ -257,12 +324,20 @@ export function ItemFormModal({
                 htmlFor="item-name"
                 className="block text-sm font-medium text-slate-700"
               >
-                Nama / Model <span className="text-rose-600">*</span>
+                Nama / Model{" "}
+                <span aria-hidden="true" className="text-rose-600">
+                  *
+                </span>
               </label>
               <input
+                ref={nameInputRef}
                 id="item-name"
+                name="name"
                 type="text"
+                required
                 maxLength={MAX_ITEM_NAME_LENGTH}
+                aria-invalid={Boolean(errors.name)}
+                aria-describedby={errors.name ? "item-name-error" : undefined}
                 value={name}
                 onChange={(e) => {
                   setName(e.target.value);
@@ -271,11 +346,13 @@ export function ItemFormModal({
                   }
                 }}
                 placeholder="Contoh: iPhone 13 128GB Midnight"
-                className="liquid-input mt-1.5 w-full rounded-2xl px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0b2275]/60 focus:ring-2 focus:ring-[#0b2275]/20 focus:outline-none"
-                autoFocus
+                className="liquid-input mt-1.5 w-full rounded-2xl px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-500 focus:border-[#0b2275]/60 focus:ring-2 focus:ring-[#0b2275]/20 sm:text-sm"
               />
               {errors.name ? (
-                <p className="mt-1 text-xs font-medium text-rose-600">
+                <p
+                  id="item-name-error"
+                  className="mt-1 text-xs font-medium text-rose-700"
+                >
                   {errors.name}
                 </p>
               ) : null}
@@ -288,16 +365,17 @@ export function ItemFormModal({
                 className="block text-sm font-medium text-slate-700"
               >
                 Kondisi / Catatan{" "}
-                <span className="font-normal text-slate-500">(opsional)</span>
+                <span className="font-normal text-slate-600">(opsional)</span>
               </label>
               <textarea
                 id="item-notes"
+                name="notes"
                 rows={2}
                 maxLength={MAX_ITEM_NOTES_LENGTH}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Contoh: Mulus 95%, BH 89%, kelengkapan unit + box"
-                className="liquid-input mt-1.5 w-full resize-none rounded-2xl px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0b2275]/60 focus:ring-2 focus:ring-[#0b2275]/20 focus:outline-none"
+                className="liquid-input mt-1.5 w-full resize-y rounded-2xl px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-500 focus:border-[#0b2275]/60 focus:ring-2 focus:ring-[#0b2275]/20 sm:text-sm"
               />
             </div>
 
@@ -308,15 +386,25 @@ export function ItemFormModal({
                   htmlFor="item-buy-price"
                   className="block text-sm font-medium text-slate-700"
                 >
-                  Harga Beli (Rp) <span className="text-rose-600">*</span>
+                  Harga Beli (Rp){" "}
+                  <span aria-hidden="true" className="text-rose-600">
+                    *
+                  </span>
                 </label>
                 <input
+                  ref={buyPriceInputRef}
                   id="item-buy-price"
+                  name="buyPrice"
                   type="number"
+                  required
                   min={0}
                   max={MAX_ITEM_PRICE}
                   step="any"
                   inputMode="numeric"
+                  aria-invalid={Boolean(errors.buyPrice)}
+                  aria-describedby={
+                    errors.buyPrice ? "item-buy-price-error" : undefined
+                  }
                   value={buyPrice}
                   onChange={(e) => {
                     setBuyPrice(e.target.value);
@@ -325,10 +413,13 @@ export function ItemFormModal({
                     }
                   }}
                   placeholder="0"
-                  className="liquid-input mt-1.5 w-full rounded-2xl px-3.5 py-2.5 text-sm text-slate-900 tabular-nums placeholder:text-slate-400 focus:border-[#0b2275]/60 focus:ring-2 focus:ring-[#0b2275]/20 focus:outline-none"
+                  className="liquid-input mt-1.5 w-full rounded-2xl px-3.5 py-2.5 text-base text-slate-900 tabular-nums placeholder:text-slate-500 focus:border-[#0b2275]/60 focus:ring-2 focus:ring-[#0b2275]/20 sm:text-sm"
                 />
                 {errors.buyPrice ? (
-                  <p className="mt-1 text-xs font-medium text-rose-600">
+                  <p
+                    id="item-buy-price-error"
+                    className="mt-1 text-xs font-medium text-rose-700"
+                  >
                     {errors.buyPrice}
                   </p>
                 ) : null}
@@ -342,12 +433,18 @@ export function ItemFormModal({
                   Biaya Tambahan (Rp)
                 </label>
                 <input
+                  ref={extraCostInputRef}
                   id="item-extra-cost"
+                  name="extraCost"
                   type="number"
                   min={0}
                   max={MAX_ITEM_PRICE}
                   step="any"
                   inputMode="numeric"
+                  aria-invalid={Boolean(errors.extraCost)}
+                  aria-describedby={
+                    errors.extraCost ? "item-extra-cost-error" : undefined
+                  }
                   value={extraCost}
                   onChange={(e) => {
                     setExtraCost(e.target.value);
@@ -356,10 +453,13 @@ export function ItemFormModal({
                     }
                   }}
                   placeholder="0"
-                  className="liquid-input mt-1.5 w-full rounded-2xl px-3.5 py-2.5 text-sm text-slate-900 tabular-nums placeholder:text-slate-400 focus:border-[#0b2275]/60 focus:ring-2 focus:ring-[#0b2275]/20 focus:outline-none"
+                  className="liquid-input mt-1.5 w-full rounded-2xl px-3.5 py-2.5 text-base text-slate-900 tabular-nums placeholder:text-slate-500 focus:border-[#0b2275]/60 focus:ring-2 focus:ring-[#0b2275]/20 sm:text-sm"
                 />
                 {errors.extraCost ? (
-                  <p className="mt-1 text-xs font-medium text-rose-600">
+                  <p
+                    id="item-extra-cost-error"
+                    className="mt-1 text-xs font-medium text-rose-700"
+                  >
                     {errors.extraCost}
                   </p>
                 ) : null}
@@ -369,10 +469,17 @@ export function ItemFormModal({
             {/* Status & Tanggal Beli */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <span className="block text-sm font-medium text-slate-700">
+                <span
+                  id="item-status-label"
+                  className="block text-sm font-medium text-slate-700"
+                >
                   Status
                 </span>
-                <div className="mt-1.5 grid grid-cols-2 gap-1 rounded-full border border-white/75 bg-slate-900/[0.05] p-1">
+                <div
+                  role="group"
+                  aria-labelledby="item-status-label"
+                  className="mt-1.5 grid grid-cols-2 gap-1 rounded-full border border-white/75 bg-slate-900/[0.05] p-1"
+                >
                   <button
                     type="button"
                     onClick={() => handleStatusChange("available")}
@@ -405,11 +512,21 @@ export function ItemFormModal({
                   htmlFor="item-buy-date"
                   className="block text-sm font-medium text-slate-700"
                 >
-                  Tanggal Beli <span className="text-rose-600">*</span>
+                  Tanggal Beli{" "}
+                  <span aria-hidden="true" className="text-rose-600">
+                    *
+                  </span>
                 </label>
                 <input
+                  ref={buyDateInputRef}
                   id="item-buy-date"
+                  name="buyDate"
                   type="date"
+                  required
+                  aria-invalid={Boolean(errors.buyDate)}
+                  aria-describedby={
+                    errors.buyDate ? "item-buy-date-error" : undefined
+                  }
                   value={buyDate}
                   onChange={(e) => {
                     setBuyDate(e.target.value);
@@ -417,10 +534,13 @@ export function ItemFormModal({
                       setErrors((prev) => ({ ...prev, buyDate: undefined }));
                     }
                   }}
-                  className="liquid-input mt-1.5 w-full rounded-2xl px-3.5 py-2.5 text-sm text-slate-900 tabular-nums focus:border-[#0b2275]/60 focus:ring-2 focus:ring-[#0b2275]/20 focus:outline-none"
+                  className="liquid-input mt-1.5 w-full rounded-2xl px-3.5 py-2.5 text-base text-slate-900 tabular-nums focus:border-[#0b2275]/60 focus:ring-2 focus:ring-[#0b2275]/20 sm:text-sm"
                 />
                 {errors.buyDate ? (
-                  <p className="mt-1 text-xs font-medium text-rose-600">
+                  <p
+                    id="item-buy-date-error"
+                    className="mt-1 text-xs font-medium text-rose-700"
+                  >
                     {errors.buyDate}
                   </p>
                 ) : null}
@@ -435,15 +555,25 @@ export function ItemFormModal({
                     htmlFor="item-sell-price"
                     className="block text-sm font-medium text-slate-700"
                   >
-                    Harga Jual (Rp) <span className="text-rose-600">*</span>
+                    Harga Jual (Rp){" "}
+                    <span aria-hidden="true" className="text-rose-600">
+                      *
+                    </span>
                   </label>
                   <input
+                    ref={sellPriceInputRef}
                     id="item-sell-price"
+                    name="sellPrice"
                     type="number"
+                    required={isSold}
                     min={0}
                     max={MAX_ITEM_PRICE}
                     step="any"
                     inputMode="numeric"
+                    aria-invalid={Boolean(errors.sellPrice)}
+                    aria-describedby={
+                      errors.sellPrice ? "item-sell-price-error" : undefined
+                    }
                     value={sellPrice}
                     onChange={(e) => {
                       setSellPrice(e.target.value);
@@ -455,10 +585,13 @@ export function ItemFormModal({
                       }
                     }}
                     placeholder="0"
-                    className="liquid-input mt-1.5 w-full rounded-2xl px-3.5 py-2.5 text-sm text-slate-900 tabular-nums placeholder:text-slate-400 focus:border-[#0b2275]/60 focus:ring-2 focus:ring-[#0b2275]/20 focus:outline-none"
+                    className="liquid-input mt-1.5 w-full rounded-2xl px-3.5 py-2.5 text-base text-slate-900 tabular-nums placeholder:text-slate-500 focus:border-[#0b2275]/60 focus:ring-2 focus:ring-[#0b2275]/20 sm:text-sm"
                   />
                   {errors.sellPrice ? (
-                    <p className="mt-1 text-xs font-medium text-rose-600">
+                    <p
+                      id="item-sell-price-error"
+                      className="mt-1 text-xs font-medium text-rose-700"
+                    >
                       {errors.sellPrice}
                     </p>
                   ) : null}
@@ -469,11 +602,21 @@ export function ItemFormModal({
                     htmlFor="item-sell-date"
                     className="block text-sm font-medium text-slate-700"
                   >
-                    Tanggal Terjual <span className="text-rose-600">*</span>
+                    Tanggal Terjual{" "}
+                    <span aria-hidden="true" className="text-rose-600">
+                      *
+                    </span>
                   </label>
                   <input
+                    ref={sellDateInputRef}
                     id="item-sell-date"
+                    name="sellDate"
                     type="date"
+                    required={isSold}
+                    aria-invalid={Boolean(errors.sellDate)}
+                    aria-describedby={
+                      errors.sellDate ? "item-sell-date-error" : undefined
+                    }
                     value={sellDate}
                     onChange={(e) => {
                       setSellDate(e.target.value);
@@ -481,10 +624,13 @@ export function ItemFormModal({
                         setErrors((prev) => ({ ...prev, sellDate: undefined }));
                       }
                     }}
-                    className="liquid-input mt-1.5 w-full rounded-2xl px-3.5 py-2.5 text-sm text-slate-900 tabular-nums focus:border-[#0b2275]/60 focus:ring-2 focus:ring-[#0b2275]/20 focus:outline-none"
+                    className="liquid-input mt-1.5 w-full rounded-2xl px-3.5 py-2.5 text-base text-slate-900 tabular-nums focus:border-[#0b2275]/60 focus:ring-2 focus:ring-[#0b2275]/20 sm:text-sm"
                   />
                   {errors.sellDate ? (
-                    <p className="mt-1 text-xs font-medium text-rose-600">
+                    <p
+                      id="item-sell-date-error"
+                      className="mt-1 text-xs font-medium text-rose-700"
+                    >
                       {errors.sellDate}
                     </p>
                   ) : null}
@@ -531,13 +677,13 @@ export function ItemFormModal({
             </button>
             <button
               type="submit"
-              className="liquid-btn-primary rounded-full px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 focus:ring-2 focus:ring-[#0b2275]/40 focus:ring-offset-1 focus:outline-none active:scale-[0.98]"
+              className="liquid-btn-primary rounded-full px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 active:scale-[0.98]"
             >
               {isEditMode ? "Simpan Perubahan" : "Simpan Barang"}
             </button>
           </div>
         </form>
       </div>
-    </div>
+    </dialog>
   );
 }

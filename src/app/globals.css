@@ -1,6 +1,13 @@
 @import "tailwindcss";
 
 @layer base {
+  html {
+    color-scheme: light;
+    font-family:
+      -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+      "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
   body {
     background-color: #eef4ff;
     background-image:
@@ -23,33 +30,38 @@
     background-attachment: fixed;
     color: #0f172a;
   }
+
+  :where(a, button, input, textarea, select, [tabindex]):focus-visible {
+    outline: 2px solid #0b2275;
+    outline-offset: 2px;
+  }
 }
 
 .liquid-glass {
-  background-color: rgba(255, 255, 255, 0.58);
+  background-color: rgba(255, 255, 255, 0.62);
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.76);
   box-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 0.9),
     0 10px 30px rgba(11, 34, 117, 0.08);
 }
 
 .liquid-glass-strong {
-  background-color: rgba(255, 255, 255, 0.76);
+  background-color: rgba(255, 255, 255, 0.8);
   backdrop-filter: blur(28px) saturate(180%);
   -webkit-backdrop-filter: blur(28px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.86);
   box-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 0.95),
     0 20px 48px rgba(11, 34, 117, 0.14);
 }
 
 .liquid-pill {
-  background-color: rgba(255, 255, 255, 0.6);
+  background-color: rgba(255, 255, 255, 0.64);
   backdrop-filter: blur(20px) saturate(180%);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(11, 34, 117, 0.14);
   box-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 0.92),
     0 4px 14px rgba(11, 34, 117, 0.06);
@@ -81,11 +93,92 @@
 }
 
 .liquid-input {
-  background-color: rgba(255, 255, 255, 0.68);
+  background-color: rgba(255, 255, 255, 0.74);
   backdrop-filter: blur(16px) saturate(160%);
   -webkit-backdrop-filter: blur(16px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(11, 34, 117, 0.18);
   box-shadow:
     inset 0 1px 2px rgba(11, 34, 117, 0.05),
     0 2px 8px rgba(11, 34, 117, 0.04);
+}
+
+/* Native Modal <dialog> with Liquid Glass backdrop and scroll containment */
+dialog.liquid-dialog {
+  margin: auto;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  max-width: min(32rem, calc(100vw - 2rem));
+  width: 100%;
+  max-height: 90vh;
+  overflow: visible;
+}
+
+dialog.liquid-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog.liquid-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.liquid-dialog::backdrop {
+  background-color: rgba(15, 23, 42, 0.28);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .liquid-glass,
+  .liquid-glass-strong,
+  .liquid-pill,
+  .liquid-input {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background-color: rgba(255, 255, 255, 0.96);
+    border-color: rgba(11, 34, 117, 0.24);
+  }
+
+  dialog.liquid-dialog::backdrop {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background-color: rgba(15, 23, 42, 0.55);
+  }
+}
+
+@media (prefers-contrast: more) {
+  .liquid-glass,
+  .liquid-glass-strong,
+  .liquid-pill,
+  .liquid-input {
+    background-color: #ffffff;
+    border-color: #0b2275;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .liquid-glass,
+  .liquid-glass-strong,
+  .liquid-pill,
+  .liquid-input {
+    border: 1px solid CanvasText;
+  }
+
+  .liquid-btn-primary {
+    border: 1px solid ButtonText;
+  }
 }

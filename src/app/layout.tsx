@@ -1,10 +1,16 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  applicationName: "Inventory & Profit Tracker",
   title: "Inventory & Profit Tracker",
   description:
     "Catat stok barang dagangan, modal pembelian, biaya tambahan, harga jual, dan hitung profit bersih secara otomatis.",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0b2275",
+  colorScheme: "light",
 };
 
 export default function RootLayout({

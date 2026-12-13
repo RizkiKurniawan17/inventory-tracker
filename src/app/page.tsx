@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 import {
   AlertTriangle,
   FileJson,
@@ -43,6 +43,7 @@ export default function HomePage() {
   } = useInventory();
 
   const [searchQuery, setSearchQuery] = useState("");
+  const deferredSearchQuery = useDeferredValue(searchQuery);
   const [statusFilter, setStatusFilter] = useState<ItemFilterStatus>("all");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<InventoryItem | null>(null);
@@ -50,7 +51,7 @@ export default function HomePage() {
   const summary = useMemo(() => getDashboardSummary(items), [items]);
 
   const filteredItems = useMemo(() => {
-    const normalizedQuery = searchQuery.trim().toLowerCase();
+    const normalizedQuery = deferredSearchQuery.trim().toLowerCase();
 
     return items.filter((item) => {
       if (statusFilter !== "all" && item.status !== statusFilter) {
@@ -64,7 +65,10 @@ export default function HomePage() {
       }
       return true;
     });
-  }, [items, searchQuery, statusFilter]);
+  }, [items, deferredSearchQuery, statusFilter]);
+
+  const isFiltering =
+    deferredSearchQuery.trim().length > 0 || statusFilter !== "all";
 
   const handleOpenAddModal = () => {
     setEditingItem(null);
@@ -130,7 +134,7 @@ export default function HomePage() {
             <button
               type="button"
               onClick={handleOpenAddModal}
-              className="liquid-btn-primary inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 focus:ring-2 focus:ring-[#0b2275]/40 focus:ring-offset-1 focus:outline-none active:scale-[0.98]"
+              className="liquid-btn-primary inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 active:scale-[0.98]"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               <span>Tambah Barang</span>
@@ -188,31 +192,34 @@ export default function HomePage() {
             <SummaryCards summary={summary} />
 
             {/* Toolbar: Search, Filter, Export */}
-            <section
-              aria-label="Pencarian, Filter, dan Export"
-              className="liquid-glass flex flex-col gap-3 rounded-3xl p-4 lg:flex-row lg:items-center lg:justify-between"
-            >
-              <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="liquid-glass flex flex-col gap-3 rounded-3xl p-4 lg:flex-row lg:items-center lg:justify-between">
+              <search
+                aria-label="Cari dan filter inventaris"
+                className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center"
+              >
                 {/* Search Capsule */}
                 <div className="relative flex-1 sm:max-w-xs">
                   <Search
-                    className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-500"
+                    className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-600"
                     aria-hidden="true"
                   />
                   <input
                     type="search"
+                    name="search"
+                    autoCapitalize="none"
+                    spellCheck={false}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Cari nama barang..."
                     aria-label="Cari nama barang"
-                    className="liquid-input w-full rounded-full py-2 pr-9 pl-10 text-sm text-slate-900 placeholder:text-slate-500 focus:border-[#0b2275]/50 focus:ring-2 focus:ring-[#0b2275]/20 focus:outline-none"
+                    className="liquid-input w-full rounded-full py-2 pr-9 pl-10 text-base text-slate-900 placeholder:text-slate-500 focus:border-[#0b2275]/50 focus:ring-2 focus:ring-[#0b2275]/20 sm:text-sm"
                   />
                   {searchQuery ? (
                     <button
                       type="button"
                       onClick={() => setSearchQuery("")}
                       aria-label="Hapus pencarian"
-                      className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-full p-1 text-slate-500 transition-colors hover:bg-slate-900/10 hover:text-slate-800"
+                      className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-full p-1 text-slate-600 transition-colors hover:bg-slate-900/10 hover:text-slate-900"
                     >
                       <X className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
@@ -236,7 +243,7 @@ export default function HomePage() {
                         className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 active:scale-[0.98] ${
                           isActive
                             ? "liquid-btn-primary text-white"
-                            : "text-slate-600 hover:text-slate-900"
+                            : "text-slate-700 hover:text-slate-900"
                         }`}
                       >
                         {option.label}
@@ -244,7 +251,13 @@ export default function HomePage() {
                     );
                   })}
                 </div>
-              </div>
+              </search>
+
+              <p aria-live="polite" className="sr-only">
+                {isFiltering
+                  ? `Menampilkan ${filteredItems.length} dari ${items.length} barang.`
+                  : ""}
+              </p>
 
               {/* Export Capsule Buttons */}
               <div className="flex flex-wrap items-center gap-2">
@@ -267,7 +280,7 @@ export default function HomePage() {
                   <span>Export CSV</span>
                 </button>
               </div>
-            </section>
+            </div>
 
             {/* Inventory List / Empty States */}
             {items.length === 0 ? (

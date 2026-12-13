@@ -88,6 +88,10 @@ export function InventoryTable({
       <div className="liquid-glass hidden overflow-hidden rounded-3xl md:block">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-sm">
+            <caption className="sr-only">
+              Daftar stok barang inventaris beserta modal, harga jual, profit,
+              margin, dan status
+            </caption>
             <thead>
               <tr className="border-b border-white/70 bg-white/40 text-xs font-semibold tracking-wide text-slate-600 uppercase">
                 <th scope="col" className="px-5 py-4">
@@ -122,7 +126,7 @@ export function InventoryTable({
 
                 const profitColorClass =
                   profit === null
-                    ? "text-slate-400"
+                    ? "text-slate-500"
                     : profit > 0
                       ? "text-emerald-700"
                       : profit < 0
@@ -177,7 +181,7 @@ export function InventoryTable({
                           {formatRupiah(item.sellPrice)}
                         </span>
                       ) : (
-                        <span className="text-slate-400">-</span>
+                        <span className="text-slate-500">-</span>
                       )}
                     </td>
 
@@ -255,7 +259,7 @@ export function InventoryTable({
 
           const profitColorClass =
             profit === null
-              ? "text-slate-400"
+              ? "text-slate-500"
               : profit > 0
                 ? "text-emerald-700"
                 : profit < 0
