@@ -54,8 +54,11 @@ export function InventoryTable({
   onDelete,
 }: InventoryTableProps) {
   const handleDeleteClick = (item: InventoryItem) => {
+    const cleanName = item.name.replace(/[\r\n]+/g, " ").trim();
+    const displayName =
+      cleanName.length > 80 ? `${cleanName.slice(0, 77)}...` : cleanName;
     const confirmed = window.confirm(
-      `Hapus barang "${item.name}"? Data yang dihapus tidak dapat dikembalikan.`
+      `Hapus barang "${displayName}"? Data yang dihapus tidak dapat dikembalikan.`
     );
     if (confirmed) {
       onDelete(item.id);

@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import {
+  AlertTriangle,
   FileJson,
   FileSpreadsheet,
   Package,
@@ -31,7 +32,15 @@ const FILTER_OPTIONS: { value: ItemFilterStatus; label: string }[] = [
 ];
 
 export default function HomePage() {
-  const { items, isMounted, addItem, updateItem, deleteItem } = useInventory();
+  const {
+    items,
+    isMounted,
+    storageError,
+    dismissStorageError,
+    addItem,
+    updateItem,
+    deleteItem,
+  } = useInventory();
 
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<ItemFilterStatus>("all");
@@ -152,6 +161,29 @@ export default function HomePage() {
           </div>
         ) : (
           <>
+            {storageError ? (
+              <div
+                role="alert"
+                className="flex items-start justify-between gap-3 rounded-2xl border border-amber-500/35 bg-amber-50/90 px-4 py-3 text-xs text-amber-900 shadow-sm backdrop-blur-md"
+              >
+                <div className="flex items-start gap-2.5">
+                  <AlertTriangle
+                    className="mt-0.5 h-4 w-4 shrink-0 text-amber-600"
+                    aria-hidden="true"
+                  />
+                  <p className="leading-relaxed">{storageError}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={dismissStorageError}
+                  aria-label="Tutup peringatan penyimpanan"
+                  className="rounded-full p-1 text-amber-700 transition-colors hover:bg-amber-900/10 hover:text-amber-950"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            ) : null}
+
             {/* Summary Cards */}
             <SummaryCards summary={summary} />
 

@@ -1,80 +1,183 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  isValidIsoDate,
+  MAX_ITEM_NAME_LENGTH,
+  MAX_ITEM_NOTES_LENGTH,
+  MAX_ITEM_PRICE,
+} from "@/lib/utils";
 import type { InventoryItem, ItemStatus } from "@/types/inventory";
 
 const STORAGE_KEY = "inventory-tracker-items-v1";
+const MAX_ID_LENGTH = 100;
 
 export type InventoryItemInput = Omit<InventoryItem, "id" | "createdAt">;
 
 export interface UseInventoryReturn {
   items: InventoryItem[];
   isMounted: boolean;
+  storageError: string | null;
+  dismissStorageError: () => void;
   addItem: (input: InventoryItemInput) => InventoryItem;
   updateItem: (id: string, updates: Partial<InventoryItemInput>) => void;
   deleteItem: (id: string) => void;
+}
+
+interface StorageReadResult {
+  items: InventoryItem[];
+  corrupted: boolean;
 }
 
 function isValidStatus(value: unknown): value is ItemStatus {
   return value === "available" || value === "sold";
 }
 
-function isValidInventoryItem(value: unknown): value is InventoryItem {
-  if (typeof value !== "object" || value === null) {
-    return false;
+function isValidPrice(value: unknown): value is number {
+  return (
+    typeof value === "number" &&
+    Number.isFinite(value) &&
+    value >= 0 &&
+    value <= MAX_ITEM_PRICE
+  );
+}
+
+function sanitizeInventoryItem(value: unknown): InventoryItem | null {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return null;
   }
 
   const record = value as Record<string, unknown>;
 
-  return (
-    typeof record.id === "string" &&
-    typeof record.name === "string" &&
-    (record.notes === undefined || typeof record.notes === "string") &&
-    typeof record.buyPrice === "number" &&
-    Number.isFinite(record.buyPrice) &&
-    typeof record.extraCost === "number" &&
-    Number.isFinite(record.extraCost) &&
-    (record.sellPrice === undefined ||
-      (typeof record.sellPrice === "number" &&
-        Number.isFinite(record.sellPrice))) &&
-    isValidStatus(record.status) &&
-    typeof record.buyDate === "string" &&
-    (record.sellDate === undefined || typeof record.sellDate === "string") &&
-    typeof record.createdAt === "string"
-  );
+  if (typeof record.id !== "string" || typeof record.name !== "string") {
+    return null;
+  }
+
+  const id = record.id.trim();
+  const name = record.name.trim();
+  if (
+    id.length === 0 ||
+    id.length > MAX_ID_LENGTH ||
+    name.length === 0 ||
+    name.length > MAX_ITEM_NAME_LENGTH
+  ) {
+    return null;
+  }
+
+  if (!isValidPrice(record.buyPrice) || !isValidPrice(record.extraCost)) {
+    return null;
+  }
+
+  if (!isValidStatus(record.status)) {
+    return null;
+  }
+
+  if (
+    typeof record.buyDate !== "string" ||
+    !isValidIsoDate(record.buyDate.trim())
+  ) {
+    return null;
+  }
+
+  if (
+    typeof record.createdAt !== "string" ||
+    record.createdAt.trim().length === 0
+  ) {
+    return null;
+  }
+
+  let notes: string | undefined;
+  if (record.notes !== undefined) {
+    if (typeof record.notes !== "string") {
+      return null;
+    }
+    const trimmedNotes = record.notes.trim().slice(0, MAX_ITEM_NOTES_LENGTH);
+    if (trimmedNotes.length > 0) {
+      notes = trimmedNotes;
+    }
+  }
+
+  let sellPrice: number | undefined;
+  let sellDate: string | undefined;
+
+  if (record.status === "sold") {
+    if (record.sellPrice !== undefined) {
+      if (!isValidPrice(record.sellPrice)) {
+        return null;
+      }
+      sellPrice = record.sellPrice;
+    }
+    if (record.sellDate !== undefined) {
+      if (
+        typeof record.sellDate !== "string" ||
+        !isValidIsoDate(record.sellDate.trim())
+      ) {
+        return null;
+      }
+      sellDate = record.sellDate.trim();
+    }
+  }
+
+  return {
+    id,
+    name,
+    notes,
+    buyPrice: record.buyPrice,
+    extraCost: record.extraCost,
+    sellPrice,
+    status: record.status,
+    buyDate: record.buyDate.trim(),
+    sellDate,
+    createdAt: record.createdAt.trim(),
+  };
 }
 
-function readItemsFromStorage(): InventoryItem[] {
+function readItemsFromStorage(): StorageReadResult {
   if (typeof window === "undefined") {
-    return [];
+    return { items: [], corrupted: false };
   }
 
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) {
-      return [];
+      return { items: [], corrupted: false };
     }
 
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) {
-      return [];
+      return { items: [], corrupted: true };
     }
 
-    return parsed.filter(isValidInventoryItem);
+    const seenIds = new Set<string>();
+    const validItems: InventoryItem[] = [];
+    let droppedInvalid = false;
+
+    for (const entry of parsed) {
+      const sanitized = sanitizeInventoryItem(entry);
+      if (!sanitized || seenIds.has(sanitized.id)) {
+        droppedInvalid = true;
+        continue;
+      }
+      seenIds.add(sanitized.id);
+      validItems.push(sanitized);
+    }
+
+    return { items: validItems, corrupted: droppedInvalid };
   } catch {
-    return [];
+    return { items: [], corrupted: true };
   }
 }
 
-function writeItemsToStorage(items: InventoryItem[]): void {
+function writeItemsToStorage(items: InventoryItem[]): boolean {
   if (typeof window === "undefined") {
-    return;
+    return true;
   }
 
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    return true;
   } catch {
-    // Abaikan error penyimpanan (mis. storage penuh atau mode privat)
+    return false;
   }
 }
 
@@ -85,15 +188,41 @@ function generateId(): string {
   ) {
     return crypto.randomUUID();
   }
+
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.getRandomValues === "function"
+  ) {
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join(
+      ""
+    );
+    return `${Date.now()}-${hex}`;
+  }
+
   return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
 export function useInventory(): UseInventoryReturn {
   const [items, setItems] = useState<InventoryItem[]>([]);
   const [isMounted, setIsMounted] = useState(false);
+  const [storageError, setStorageError] = useState<string | null>(null);
+  const skipNextWriteRef = useRef(false);
 
   useEffect(() => {
-    setItems(readItemsFromStorage());
+    const result = readItemsFromStorage();
+    setItems(result.items);
+
+    if (result.corrupted) {
+      skipNextWriteRef.current = true;
+      setStorageError(
+        result.items.length === 0
+          ? "Data penyimpanan lokal tampak rusak dan tidak dapat dibaca. Data lama tidak ditimpa sampai Anda menambahkan barang baru."
+          : "Sebagian entri rusak di penyimpanan lokal dilewati demi keamanan data."
+      );
+    }
+
     setIsMounted(true);
   }, []);
 
@@ -101,8 +230,23 @@ export function useInventory(): UseInventoryReturn {
     if (!isMounted) {
       return;
     }
-    writeItemsToStorage(items);
+
+    if (skipNextWriteRef.current) {
+      skipNextWriteRef.current = false;
+      return;
+    }
+
+    const saved = writeItemsToStorage(items);
+    if (!saved) {
+      setStorageError(
+        "Gagal menyimpan perubahan ke penyimpanan lokal (storage penuh atau mode privat aktif)."
+      );
+    }
   }, [items, isMounted]);
+
+  const dismissStorageError = useCallback(() => {
+    setStorageError(null);
+  }, []);
 
   const addItem = useCallback((input: InventoryItemInput): InventoryItem => {
     const newItem: InventoryItem = {
@@ -131,6 +275,8 @@ export function useInventory(): UseInventoryReturn {
   return {
     items,
     isMounted,
+    storageError,
+    dismissStorageError,
     addItem,
     updateItem,
     deleteItem,

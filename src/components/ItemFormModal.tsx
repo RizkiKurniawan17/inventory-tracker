@@ -3,7 +3,13 @@
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import type { InventoryItemInput } from "@/hooks/useInventory";
-import { formatRupiah } from "@/lib/utils";
+import {
+  formatRupiah,
+  isValidIsoDate,
+  MAX_ITEM_NAME_LENGTH,
+  MAX_ITEM_NOTES_LENGTH,
+  MAX_ITEM_PRICE,
+} from "@/lib/utils";
 import type { InventoryItem, ItemStatus } from "@/types/inventory";
 
 export interface ItemFormModalProps {
@@ -35,7 +41,7 @@ function parseNonNegativeNumber(raw: string): number | null {
     return null;
   }
   const value = Number(raw);
-  if (!Number.isFinite(value) || value < 0) {
+  if (!Number.isFinite(value) || value < 0 || value > MAX_ITEM_PRICE) {
     return null;
   }
   return value;
@@ -138,21 +144,26 @@ export function ItemFormModal({
 
     if (!trimmedName) {
       nextErrors.name = "Nama/model barang wajib diisi.";
+    } else if (trimmedName.length > MAX_ITEM_NAME_LENGTH) {
+      nextErrors.name = `Nama/model maksimal ${MAX_ITEM_NAME_LENGTH} karakter.`;
     }
 
     const parsedBuy = parseNonNegativeNumber(buyPrice);
     if (parsedBuy === null) {
-      nextErrors.buyPrice = "Harga beli wajib diisi dan tidak boleh negatif.";
+      nextErrors.buyPrice =
+        "Harga beli wajib diisi, tidak negatif, dan dalam batas wajar.";
     }
 
     const parsedExtra =
       extraCost.trim() === "" ? 0 : parseNonNegativeNumber(extraCost);
     if (parsedExtra === null) {
-      nextErrors.extraCost = "Biaya tambahan tidak boleh negatif.";
+      nextErrors.extraCost =
+        "Biaya tambahan tidak boleh negatif dan harus dalam batas wajar.";
     }
 
-    if (!buyDate.trim()) {
-      nextErrors.buyDate = "Tanggal beli wajib diisi.";
+    const trimmedBuyDate = buyDate.trim();
+    if (!trimmedBuyDate || !isValidIsoDate(trimmedBuyDate)) {
+      nextErrors.buyDate = "Tanggal beli wajib diisi dengan format valid.";
     }
 
     let parsedSell: number | undefined = undefined;
@@ -162,16 +173,17 @@ export function ItemFormModal({
       const sellVal = parseNonNegativeNumber(sellPrice);
       if (sellVal === null) {
         nextErrors.sellPrice =
-          "Harga jual wajib diisi dan tidak boleh negatif saat status Terjual.";
+          "Harga jual wajib diisi, tidak negatif, dan dalam batas wajar saat status Terjual.";
       } else {
         parsedSell = sellVal;
       }
 
-      if (!sellDate.trim()) {
+      const trimmedSellDate = sellDate.trim();
+      if (!trimmedSellDate || !isValidIsoDate(trimmedSellDate)) {
         nextErrors.sellDate =
-          "Tanggal terjual wajib diisi saat status Terjual.";
+          "Tanggal terjual wajib diisi dengan format valid saat status Terjual.";
       } else {
-        finalSellDate = sellDate.trim();
+        finalSellDate = trimmedSellDate;
       }
     }
 
@@ -180,7 +192,7 @@ export function ItemFormModal({
       return;
     }
 
-    const trimmedNotes = notes.trim();
+    const trimmedNotes = notes.trim().slice(0, MAX_ITEM_NOTES_LENGTH);
 
     onSubmit({
       name: trimmedName,
@@ -188,7 +200,7 @@ export function ItemFormModal({
       buyPrice: parsedBuy ?? 0,
       extraCost: parsedExtra ?? 0,
       status,
-      buyDate: buyDate.trim(),
+      buyDate: trimmedBuyDate,
       sellPrice: parsedSell,
       sellDate: finalSellDate,
     });
@@ -250,6 +262,7 @@ export function ItemFormModal({
               <input
                 id="item-name"
                 type="text"
+                maxLength={MAX_ITEM_NAME_LENGTH}
                 value={name}
                 onChange={(e) => {
                   setName(e.target.value);
@@ -280,6 +293,7 @@ export function ItemFormModal({
               <textarea
                 id="item-notes"
                 rows={2}
+                maxLength={MAX_ITEM_NOTES_LENGTH}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Contoh: Mulus 95%, BH 89%, kelengkapan unit + box"
@@ -300,6 +314,7 @@ export function ItemFormModal({
                   id="item-buy-price"
                   type="number"
                   min={0}
+                  max={MAX_ITEM_PRICE}
                   step="any"
                   inputMode="numeric"
                   value={buyPrice}
@@ -330,6 +345,7 @@ export function ItemFormModal({
                   id="item-extra-cost"
                   type="number"
                   min={0}
+                  max={MAX_ITEM_PRICE}
                   step="any"
                   inputMode="numeric"
                   value={extraCost}
@@ -425,6 +441,7 @@ export function ItemFormModal({
                     id="item-sell-price"
                     type="number"
                     min={0}
+                    max={MAX_ITEM_PRICE}
                     step="any"
                     inputMode="numeric"
                     value={sellPrice}

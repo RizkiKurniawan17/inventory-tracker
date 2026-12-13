@@ -1,5 +1,27 @@
 import type { DashboardSummary, InventoryItem } from "@/types/inventory";
 
+export const MAX_ITEM_NAME_LENGTH = 150;
+export const MAX_ITEM_NOTES_LENGTH = 1000;
+export const MAX_ITEM_PRICE = 1_000_000_000_000;
+
+const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+const CSV_FORMULA_TRIGGER_REGEX = /^[\t\r]|^[\t\r\n ]*[=+\-@]/;
+
+export function isValidIsoDate(value: string): boolean {
+  if (!ISO_DATE_REGEX.test(value)) {
+    return false;
+  }
+
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(year, month - 1, day);
+
+  return (
+    date.getFullYear() === year &&
+    date.getMonth() === month - 1 &&
+    date.getDate() === day
+  );
+}
+
 const rupiahFormatter = new Intl.NumberFormat("id-ID", {
   style: "currency",
   currency: "IDR",
@@ -128,14 +150,21 @@ function triggerFileDownload(
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function escapeCsvCell(value: string | number | undefined | null): string {
   if (value === undefined || value === null) {
     return "";
   }
-  const text = String(value);
+
+  let text = String(value);
+
+  // Netralkan potensi CSV/Formula Injection pada sel teks untuk Excel/Calc
+  if (typeof value === "string" && CSV_FORMULA_TRIGGER_REGEX.test(text)) {
+    text = `'${text}`;
+  }
+
   if (/[",\r\n]/.test(text)) {
     return `"${text.replace(/"/g, '""')}"`;
   }
@@ -194,7 +223,7 @@ export function exportToCsv(
       totalCost,
       item.sellPrice ?? "",
       profit ?? "",
-      margin !== null ? margin.toFixed(2) : "",
+      margin !== null ? Number(margin.toFixed(2)) : "",
       item.status === "sold" ? "Terjual" : "Tersedia",
       item.buyDate,
       item.sellDate ?? "",
